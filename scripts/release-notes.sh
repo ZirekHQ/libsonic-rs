@@ -30,6 +30,7 @@ git log "$range" --no-merges --pretty='%s' | awk '
       section = "Other changes"
       line = subject
     }
+    sub(/ NO_ISSUE/, "", line)
     items[section] = items[section] "- " line "\n"
   }
   END {

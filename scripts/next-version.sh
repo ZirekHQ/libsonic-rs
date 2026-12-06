@@ -48,7 +48,7 @@ if [ -z "$bump" ]; then
 fi
 
 case "$bump" in
-  major) echo "$((major + 1)).0.0" ;;
+  major) if [ "$major" -eq 0 ]; then echo "0.$((minor + 1)).0"; else echo "$((major + 1)).0.0"; fi ;;
   minor) echo "${major}.$((minor + 1)).0" ;;
   patch) echo "${major}.${minor}.$((patch + 1))" ;;
 esac

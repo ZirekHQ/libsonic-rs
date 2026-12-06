@@ -115,9 +115,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
-          git add Cargo.toml Cargo.lock README.md
+          git add Cargo.toml Cargo.lock README.md python/Cargo.toml
           git commit -m "chore: bump version -> ${VERSION}"
-          git push -u origin "$branch"
+          git push --force -u origin "$branch"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')" ]; then
+            echo "Release PR for ${branch} already exists"
+            exit 0
+          fi
           gh pr create --title "chore: bump version -> ${VERSION}" \
             --body "Computed by \`prepare-release.yaml\` from Conventional Commit subjects since the last tag (see \`scripts/next-version.sh\`). **Merging this releases v${VERSION}**: \`release.yaml\` tags this merge commit and publishes to crates.io and GitHub Releases. The required checks on this PR are the only gate." \
             --base main --head "$branch"

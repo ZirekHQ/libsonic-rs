@@ -48,6 +48,9 @@ def main(argv):
         print(line)
     identity = sum(1 for k in fork if is_identity(k))
     print(f"{identity} identity rows equal upstream; {len(found)} problems")
+    if identity == 0:
+        print("no identity rows found: the case id format may have changed", file=sys.stderr)
+        return 1
     return 1 if found else 0
 
 

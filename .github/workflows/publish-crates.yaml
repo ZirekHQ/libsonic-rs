@@ -1,8 +1,7 @@
 name: Publish to crates.io
 
-# Invoked as a job of release.yaml's flow. Covered by prepare-release.yaml's gate job on the
-# direct-release override path, or by the PR merge on the normal push path -- has none of its
-# own. Not tag-triggered itself, so a stray tag push can't fire a real publish.
+# Invoked as a job of release.yaml only. Not tag-triggered itself, so a stray tag push can't
+# fire a real publish.
 on:
   workflow_call:
     inputs:
@@ -30,19 +29,16 @@ jobs:
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
         with:
           toolchain: "1.100.0"
-      # github.workflow_ref binds to the run's top-level caller through nested workflow_call
-      # hops too (see piper-rs #107) -- release.yaml on the push path, prepare-release.yaml on
-      # the override path. crates.io's Trusted Publishing must register BOTH, or the override path 400s.
+      # github.workflow_ref binds to the run's top-level caller through nested workflow_call hops.
       - name: verify OIDC workflow_ref matches crates.io Trusted Publishing target
         env:
           WORKFLOW_REF: ${{ github.workflow_ref }}
         run: |
           set -euo pipefail
           expected_release="ZirekHQ/libsonic-rs/.github/workflows/release.yaml"
-          expected_prepare="ZirekHQ/libsonic-rs/.github/workflows/prepare-release.yaml"
           actual="${WORKFLOW_REF%@*}"
-          if [ "$actual" != "$expected_release" ] && [ "$actual" != "$expected_prepare" ]; then
-            echo "::error::OIDC workflow_ref is '${actual}', expected '${expected_release}' or '${expected_prepare}'. crates.io Trusted Publishing must target both -- if either workflow was renamed, update crates.io's config and this check together." >&2
+          if [ "$actual" != "$expected_release" ]; then
+            echo "::error::OIDC workflow_ref is '${actual}', expected '${expected_release}'. If the workflow was renamed, update crates.io's Trusted Publishing config and this check together." >&2
             exit 1
           fi
       - name: Authenticate with crates.io

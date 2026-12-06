@@ -20,11 +20,18 @@ elif [ "$rc" -ne 0 ]; then
   exit "$rc"
 fi
 
-status="$(curl -s -o /dev/null -w '%{http_code}' -A 'ZirekHQ-ci' "https://crates.io/api/v1/crates/${package}")"
-if [ "$status" = "404" ]; then
-  echo "::notice::${package} is not on crates.io yet -- skipping semver check until the first release"
-  exit 0
-fi
+status="$(curl -s --max-time 30 --retry 3 -o /dev/null -w '%{http_code}' -A 'ZirekHQ-ci' "https://crates.io/api/v1/crates/${package}")"
+case "$status" in
+  200) ;;
+  404)
+    echo "::notice::${package} is not on crates.io yet -- skipping semver check until the first release"
+    exit 0
+    ;;
+  *)
+    echo "::error::Unexpected status ${status} checking crates.io for ${package}" >&2
+    exit 1
+    ;;
+esac
 
 case "$next" in
   *.0.0) release_type="major" ;;
