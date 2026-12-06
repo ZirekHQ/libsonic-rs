@@ -15,6 +15,9 @@ crate-type = ["cdylib"]
 [features]
 extension-module = ["pyo3/extension-module"]
 
+[lints]
+workspace = true
+
 [dependencies]
 sonic = { package = "libsonic", path = ".." }
 
