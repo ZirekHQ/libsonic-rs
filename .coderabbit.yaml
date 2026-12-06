@@ -21,5 +21,5 @@ reviews:
     - path: "{.github/workflows/**,deny.toml}"
       instructions: |
         - Flag workflow changes that weaken pinned actions, widen permissions, or drop a platform from the test matrix.
-        - c-golden.yaml and CI.yaml's `build` job must keep requiring the C golden check.
+        - CI.yaml's `build` job must keep needing the `c-golden` job.
         - deny.toml enforces license policy; flag any widening without an explanatory comment.

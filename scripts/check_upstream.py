@@ -2,10 +2,9 @@
 
 usage: check_upstream.py FORK.tsv UPSTREAM.tsv
 
-The fork fixes flush duration and overflow bugs upstream still has, so only the
-identity path (speed 1, pitch 1) must match byte for byte. Every other matrix row
-may only run longer than upstream, by at most MAX_GROWTH. Edge rows are reported,
-not bounded.
+Only the identity path (speed 1, pitch 1) must match byte for byte. Every "sr"
+matrix row with non-empty upstream output may only run longer than upstream, by
+at most MAX_GROWTH. Other rows are not checked.
 """
 
 import sys

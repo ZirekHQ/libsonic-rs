@@ -13,6 +13,7 @@ if [ "${1:-}" = "--upstream" ]; then
   shift
 fi
 sonic_dir="${1:?usage: scripts/check-c-golden.sh [--upstream] <sonic-checkout>}"
+sonic_dir="$(cd "$sonic_dir" && pwd)"
 cd "$(git rev-parse --show-toplevel)"
 
 for f in sonic.c sonic.h; do

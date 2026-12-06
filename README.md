@@ -21,7 +21,7 @@ let faster = stream.read_f32(frames);
 ## Scope
 
 - Float input and output, speed, pitch and volume. Sample rate 1000..=500000 Hz, 1..=32 channels.
-- Output is sample-exact with `sonic.c` (quality 0, chord pitch off) over the matrix frozen in `tests/sonic_golden.tsv`. The reference is the [ZirekHQ/dengjen-sonic](https://github.com/ZirekHQ/dengjen-sonic) fork, which carries overflow, clamping, pitch-position and flush-duration fixes that are open as pull requests against [waywardgeek/sonic](https://github.com/waywardgeek/sonic) and are not yet merged there. CI rebuilds the fork at the commit in `tests/c/SONIC_REF` and requires its output to equal the goldens; a weekly job does the same against its `develop`. Against upstream at `tests/c/UPSTREAM_REF`, CI requires byte equality at speed 1 and pitch 1, and output no shorter than upstream's and at most 5% longer for every other matrix row.
+- Output is sample-exact with `sonic.c` (quality 0, chord pitch off) over the matrix frozen in `tests/sonic_golden.tsv`. The reference is the [ZirekHQ/dengjen-sonic](https://github.com/ZirekHQ/dengjen-sonic) fork, which carries overflow, clamping, pitch-position and flush-duration fixes that [waywardgeek/sonic](https://github.com/waywardgeek/sonic) lacks. CI rebuilds the fork at the commit in `tests/c/SONIC_REF` and requires its output to equal the goldens; a weekly job does the same against its `develop`. Against upstream at `tests/c/UPSTREAM_REF`, CI requires byte equality at speed 1 and pitch 1, and output no shorter than upstream's and at most 5% longer for every other matrix row.
 - Not ported: chord pitch, quality mode, the `short`/`uchar` entry points, spectrograms and the microcontroller variants.
 
 ## Development
