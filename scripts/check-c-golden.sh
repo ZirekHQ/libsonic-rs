@@ -27,7 +27,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 LIBSONIC_DUMP="$work/inputs.bin" cargo test --locked --test sonic_parity dump_inputs -- --ignored
-cc -O2 -Wall -o "$work/driver" tests/c/driver.c "$sonic_dir/sonic.c" -I "$sonic_dir" -lm
+cc -O2 -Wall -ffp-contract=off -o "$work/driver" tests/c/driver.c "$sonic_dir/sonic.c" -I "$sonic_dir" -lm
 "$work/driver" "$work/inputs.bin" >"$work/c.tsv"
 
 if [ "$mode" = upstream ]; then
