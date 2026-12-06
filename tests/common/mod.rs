@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use libsonic::SonicStream;
 
 #[derive(Clone, Copy, Debug)]
