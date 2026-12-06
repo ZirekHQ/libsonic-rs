@@ -121,6 +121,7 @@ jobs:
           git checkout -b "$branch"
           git add Cargo.toml Cargo.lock README.md python/Cargo.toml
           git commit -m "chore: bump version -> ${VERSION}"
+          # No open PR here, so any remote branch of this name is abandoned and safe to overwrite.
           git push --force -u origin "$branch"
           gh pr create --title "chore: bump version -> ${VERSION}" \
             --body "Computed by \`prepare-release.yaml\` from Conventional Commit subjects since the last tag (see \`scripts/next-version.sh\`). **Merging this releases v${VERSION}**: \`release.yaml\` tags this merge commit and publishes to crates.io and GitHub Releases. The required checks on this PR are the only gate." \

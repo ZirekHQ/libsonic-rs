@@ -110,7 +110,7 @@ jobs:
           toolchain: "1.88.0" # must match [package].rust-version in Cargo.toml
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: cargo check (MSRV)
-        run: cargo +1.88.0 check --locked
+        run: cargo +1.88.0 check --locked --workspace
 
   # Runs against the release type scripts/next-version.sh would cut for the commits since
   # the last tag, so a breaking change can't ship under a minor/patch bump.
