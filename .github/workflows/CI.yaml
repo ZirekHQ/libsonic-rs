@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: cargo test
-        run: cargo test --locked --no-fail-fast
+        run: cargo test --workspace --locked --no-fail-fast
 
   test-platform:
     name: test-platform (${{ matrix.runner }})
@@ -58,10 +58,15 @@ jobs:
     permissions:
       contents: read
 
+  python:
+    uses: ./.github/workflows/python.yaml # zizmor: ignore[self-repository] CI is pinned to zizmor v1.28.0, which predates $/ syntax support
+    permissions:
+      contents: read
+
   # The single required status check: one stable name that survives job and matrix renames.
   build:
     name: build
-    needs: [test, test-platform, lint, c-golden]
+    needs: [test, test-platform, lint, c-golden, python]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

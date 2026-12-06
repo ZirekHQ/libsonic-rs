@@ -3,6 +3,12 @@ members = [".", "python"]
 default-members = ["."]
 resolver = "2"
 
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
 [package]
 name = "libsonic"
 version = "0.1.0"
@@ -15,11 +21,8 @@ readme = "README.md"
 keywords = ["audio", "speech", "tts", "time-stretch", "sonic"]
 categories = ["multimedia::audio", "algorithms"]
 
-[lints.rust]
-unsafe_code = "forbid"
-
-[lints.clippy]
-all = { level = "warn", priority = -1 }
+[lints]
+workspace = true
 
 [dev-dependencies]
 divan = "0.1.2"
