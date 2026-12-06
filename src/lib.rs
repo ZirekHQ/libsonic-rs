@@ -2,7 +2,6 @@
 //!
 //! Original C library: Copyright 2010 Bill Cox, licensed under the Apache License 2.0.
 //! Behaviour matches `sonic.c` for quality 0, chord pitch off, rate 1.0 and float I/O.
-#![allow(clippy::indexing_slicing)]
 
 use std::fmt;
 
@@ -184,7 +183,7 @@ impl SonicStream {
         self.input.extend(
             samples[..whole]
                 .iter()
-                .map(|&s| (s.clamp(-1.0, 1.0) * 32767.0) as i16),
+                .map(|&s| (clamp(s, -1.0, 1.0) * 32767.0) as i16),
         );
         let speed = self.speed / self.pitch;
         self.input_play_time += frames as f32 * self.sample_period / speed;
@@ -329,14 +328,13 @@ impl SonicStream {
                 position += self.copy_unmodified_samples(speed, position);
             } else {
                 let period = self.find_pitch_period(position, true) as usize;
-                let new_samples = if speed > 1.0 {
+                if speed > 1.0 {
                     let added = self.skip_pitch_period(speed, position, period);
                     position += period + added;
                     if speed < 2.0 {
                         self.time_error += added as f32 * self.sample_period
                             - (period + added) as f32 * self.input_play_time / num_frames as f32;
                     }
-                    added
                 } else {
                     let added = self.insert_pitch_period(speed, position, period);
                     position += added;
@@ -344,10 +342,6 @@ impl SonicStream {
                         self.time_error += (period + added) as f32 * self.sample_period
                             - added as f32 * self.input_play_time / num_frames as f32;
                     }
-                    added
-                };
-                if new_samples == 0 {
-                    return;
                 }
             }
             if position + self.max_required > num_frames {
@@ -613,7 +607,18 @@ mod tests {
         let mut stream = SonicStream::new(22_050, 1).unwrap();
         stream.write_f32(&[2.0, -2.0, f32::NAN, f32::INFINITY]);
         let converted: Vec<i16> = stream.output.clone();
-        assert_eq!(converted, vec![i16::MAX, -i16::MAX, 0, i16::MAX]);
+        assert_eq!(converted, vec![i16::MAX, -i16::MAX, -i16::MAX, i16::MAX]);
+    }
+
+    #[test]
+    fn speed_beyond_pitch_period_still_produces_output() {
+        let input: Vec<f32> = (0..4_000)
+            .map(|n| (n as f32 * 150.0 * std::f32::consts::TAU / 2_000.0).sin())
+            .collect();
+        let mut stream = SonicStream::new(2_000, 1).unwrap();
+        stream.set_speed(20.0);
+        input.chunks(100).for_each(|chunk| stream.write_f32(chunk));
+        assert_eq!(stream.available_frames(), 49);
     }
 
     #[test]

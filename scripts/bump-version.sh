@@ -30,6 +30,10 @@ grep -qxF "version = \"${new_version}\"" Cargo.toml || {
 sed -i.bak "s/^version = \"${old_version}\"/version = \"${new_version}\"/" python/Cargo.toml
 sed -i.bak "s/libsonic = \"${old_version%.*}\"/libsonic = \"${new_version%.*}\"/" README.md
 rm -f README.md.bak python/Cargo.toml.bak
+grep -qxF "version = \"${new_version}\"" python/Cargo.toml || {
+  echo "::error::Expected version = \"${new_version}\" in python/Cargo.toml after bump" >&2
+  exit 1
+}
 
 cargo check --quiet
 echo "Bumped ${old_version} -> ${new_version}"

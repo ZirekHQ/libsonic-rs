@@ -12,7 +12,6 @@ fn golden_path() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/sonic_golden.tsv")
 }
 
-// Goldens come from dengjen-sonic's sonic.c on `develop`, fed the inputs `dump_inputs` writes; common::signal uses no libm so hashes match on every platform.
 fn golden_for<'a>(
     m: &std::collections::HashMap<&str, (usize, &'a str)>,
     id: &str,
@@ -20,6 +19,8 @@ fn golden_for<'a>(
     *m.get(id).unwrap_or_else(|| panic!("no golden for {id}"))
 }
 
+// Goldens come from dengjen-sonic's sonic.c at the commit in tests/c/SONIC_REF, fed the inputs
+// `dump_inputs` writes; common::signal uses no libm so hashes match on every platform.
 #[test]
 fn golden_matches_rust() {
     let golden = std::fs::read_to_string(golden_path()).expect("goldens present");

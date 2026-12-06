@@ -12,7 +12,7 @@ set -euo pipefail
 crate="${1:?usage: publish-crate-if-needed.sh <crate-name> <version>}"
 version="${2:?usage: publish-crate-if-needed.sh <crate-name> <version>}"
 
-status="$(curl -s -o /dev/null -w '%{http_code}' \
+status="$(curl -s --max-time 30 --retry 3 -o /dev/null -w '%{http_code}' \
   -H "User-Agent: libsonic-publish-ci (https://github.com/ZirekHQ/libsonic-rs)" \
   "https://crates.io/api/v1/crates/${crate}/${version}")"
 
