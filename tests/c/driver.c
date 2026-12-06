@@ -26,16 +26,19 @@ static uint64_t fnv1a(const float *s, size_t n)
 static int run_record(FILE *in, FILE *out)
 {
 	uint32_t id_len;
-	if (fread(&id_len, 4, 1, in) != 1)
+	size_t header = fread(&id_len, 1, 4, in);
+	if (header == 0 && !ferror(in))
 		return 0;
-	char *id = calloc(id_len + 1, 1);
+	if (header != 4 || id_len > 4096)
+		exit(1);
+	char *id = calloc((size_t)id_len + 1, 1);
 	uint32_t rate, channels, count;
 	float params[3];
 	if (!id || !read_exact(id, id_len, in) || !read_exact(&rate, 4, in) || !read_exact(&channels, 4, in) ||
-	    !read_exact(params, sizeof params, in) || !read_exact(&count, 4, in))
+	    !read_exact(params, sizeof params, in) || !read_exact(&count, 4, in) || channels == 0)
 		exit(1);
-	float *samples = malloc((count + 1) * sizeof(float));
-	if (!samples || !read_exact(samples, count * sizeof(float), in))
+	float *samples = malloc(((size_t)count + 1) * sizeof(float));
+	if (!samples || !read_exact(samples, (size_t)count * sizeof(float), in))
 		exit(1);
 
 	sonicStream s = sonicCreateStream((int)rate, (int)channels);
