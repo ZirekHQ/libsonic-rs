@@ -12,7 +12,14 @@ reviews:
         - Flag any `unwrap()`/`expect()`/panic on reachable paths outside tests. The crate forbids `unsafe`; flag any attempt to add it.
         - tests/sonic_golden.tsv is a frozen output contract generated from C; flag any change to it that is not accompanied by an explanation of the intended behavior change.
 
+    - path: "{tests/c/**,scripts/check-c-golden.sh,scripts/check_upstream.py}"
+      instructions: |
+        - tests/c/driver.c is the C side of the golden check: it must read tests/sonic_parity.rs's dump_inputs format and print the same id, length and FNV-1a hash that tests/common/mod.rs computes. Flag any change that makes one side differ from the other.
+        - tests/c/SONIC_REF pins ZirekHQ/dengjen-sonic and tests/c/UPSTREAM_REF pins waywardgeek/sonic. Flag a bump without a rerun of scripts/check-c-golden.sh in both modes, and flag any loosening of the bounds in scripts/check_upstream.py.
+        - Flag scripts that swallow a failing exit status or continue after a failed build or diff.
+
     - path: "{.github/workflows/**,deny.toml}"
       instructions: |
         - Flag workflow changes that weaken pinned actions, widen permissions, or drop a platform from the test matrix.
+        - CI.yaml's `build` job must keep needing the `c-golden` job.
         - deny.toml enforces license policy; flag any widening without an explanatory comment.
