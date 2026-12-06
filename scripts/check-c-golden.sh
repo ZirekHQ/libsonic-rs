@@ -28,7 +28,11 @@ trap 'rm -rf "$work"' EXIT
 
 LIBSONIC_DUMP="$work/inputs.bin" cargo test --locked --test sonic_parity dump_inputs -- --ignored
 cc -O2 -Wall -ffp-contract=off -o "$work/driver" tests/c/driver.c "$sonic_dir/sonic.c" -I "$sonic_dir" -lm
-"$work/driver" "$work/inputs.bin" >"$work/c.tsv"
+driver_args=("$work/inputs.bin")
+if [ "$mode" = upstream ]; then
+  driver_args+=(--clamp)
+fi
+"$work/driver" "${driver_args[@]}" >"$work/c.tsv"
 
 if [ "$mode" = upstream ]; then
   python3 -I scripts/check_upstream.py tests/sonic_golden.tsv "$work/c.tsv"
