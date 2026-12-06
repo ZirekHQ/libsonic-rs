@@ -1,6 +1,6 @@
 use std::sync::{Mutex, MutexGuard};
 
-use pyo3::exceptions::{PyTypeError, PyValueError};
+use pyo3::exceptions::{PyOverflowError, PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyByteArray, PyBytes};
 
@@ -16,8 +16,14 @@ impl PySonicStream {
     }
 }
 
-fn to_u32(value: i64, name: &str) -> PyResult<u32> {
-    u32::try_from(value).map_err(|_| PyValueError::new_err(format!("{name} out of range: {value}")))
+fn to_u32(value: &Bound<'_, PyAny>, name: &str) -> PyResult<u32> {
+    value.extract::<u32>().map_err(|e| {
+        if e.is_instance_of::<PyOverflowError>(value.py()) {
+            PyValueError::new_err(format!("{name} out of range: {value}"))
+        } else {
+            e
+        }
+    })
 }
 
 fn to_samples(samples: &Bound<'_, PyAny>) -> PyResult<Vec<f32>> {
@@ -33,7 +39,7 @@ fn to_samples(samples: &Bound<'_, PyAny>) -> PyResult<Vec<f32>> {
 impl PySonicStream {
     /// Raises `ValueError` when the sample rate or channel count is out of range.
     #[new]
-    fn new(sample_rate: i64, channels: i64) -> PyResult<Self> {
+    fn new(sample_rate: &Bound<'_, PyAny>, channels: &Bound<'_, PyAny>) -> PyResult<Self> {
         let inner = sonic::SonicStream::new(
             to_u32(sample_rate, "sample_rate")?,
             to_u32(channels, "channels")?,
@@ -75,7 +81,7 @@ impl PySonicStream {
 
     /// Returns up to `max_frames` frames of interleaved samples.
     /// Raises `ValueError` when `max_frames` is outside `0..=u32::MAX`.
-    fn read(&self, py: Python<'_>, max_frames: i64) -> PyResult<Vec<f32>> {
+    fn read(&self, py: Python<'_>, max_frames: &Bound<'_, PyAny>) -> PyResult<Vec<f32>> {
         let max_frames = to_u32(max_frames, "max_frames")? as usize;
         Ok(py.detach(|| self.stream().read_f32(max_frames)))
     }

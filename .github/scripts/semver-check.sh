@@ -34,7 +34,7 @@ case "$status" in
 esac
 
 case "$next" in
-  *.0.0) release_type="major" ;;
+  0.*.0 | *.0.0) release_type="major" ;;
   *.0) release_type="minor" ;;
   *) release_type="patch" ;;
 esac

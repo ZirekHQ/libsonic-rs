@@ -43,15 +43,16 @@ def test_out_of_range_dimensions_raise_value_error():
         SonicStream(1, 1)
 
 
-@pytest.mark.parametrize("rate, channels", [(-1, 1), (22050, -1), (2**32, 1)])
+@pytest.mark.parametrize("rate, channels", [(-1, 1), (22050, -1), (2**32, 1), (2**64, 1), (22050, -(2**64))])
 def test_negative_or_oversized_dimensions_raise_value_error(rate, channels):
     with pytest.raises(ValueError):
         SonicStream(rate, channels)
 
 
-def test_negative_read_raises_value_error():
+@pytest.mark.parametrize("frames", [-1, 2**32, 2**64, -(2**64)])
+def test_out_of_range_read_raises_value_error(frames):
     with pytest.raises(ValueError):
-        SonicStream(22050, 1).read(-1)
+        SonicStream(22050, 1).read(frames)
 
 
 @pytest.mark.parametrize("payload", [b"abc", bytearray(b"abc")])
