@@ -53,10 +53,15 @@ jobs:
       checks: write
       code-quality: write
 
+  c-golden:
+    uses: ./.github/workflows/c-golden.yaml # zizmor: ignore[self-repository] CI is pinned to zizmor v1.28.0, which predates $/ syntax support
+    permissions:
+      contents: read
+
   # The single required status check: one stable name that survives job and matrix renames.
   build:
     name: build
-    needs: [test, test-platform, lint]
+    needs: [test, test-platform, lint, c-golden]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
