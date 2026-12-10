@@ -1,0 +1,46 @@
+name: Sonar fork coverage
+
+# Forks never get SONAR_TOKEN, so sonar.yaml skips them. This workflow builds the coverage report
+# with only the secretless fork `pull_request` token, and must never gain `secrets:` access.
+# sonar-fork-scan.yaml scans its artifact.
+
+on:
+  pull_request:
+    branches: [ main ]
+
+permissions: {}
+
+concurrency:
+  group: sonar-fork-coverage-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Coverage for fork scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    # Same-repo PRs are scanned directly by sonar.yaml; only forks need this.
+    if: github.event.pull_request.head.repo.full_name != github.repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: "1.100.1"
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-llvm-cov
+      # The scan reads the sources from another directory, so the report must hold relative paths.
+      - name: cargo llvm-cov
+        run: cargo llvm-cov --workspace --no-fail-fast --lcov --remap-path-prefix --output-path lcov.info
+
+      - uses: ZirekHQ/.github/actions/sonar-fork-reports@47492917ab2d4cf5d27028eab85bd724d5dd4187 # v1.4.0
+        with:
+          reports: lcov.info
