@@ -41,6 +41,6 @@ jobs:
       - name: cargo llvm-cov
         run: cargo llvm-cov --workspace --no-fail-fast --lcov --remap-path-prefix --output-path lcov.info
 
-      - uses: ZirekHQ/.github/actions/sonar-fork-reports@47492917ab2d4cf5d27028eab85bd724d5dd4187 # v1.4.0
+      - uses: ZirekHQ/.github/actions/sonar-fork-reports@9bda4e01378177695b72574c53a9e6f166438f13 # v1.4.1
         with:
           reports: lcov.info
