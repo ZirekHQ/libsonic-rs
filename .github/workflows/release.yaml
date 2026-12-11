@@ -115,7 +115,7 @@ jobs:
     needs: [tag-and-release, crates, python]
     if: ${{ !cancelled() && needs.crates.result == 'success' && needs.python.result == 'success' }}
     permissions: {}
-    uses: ZirekHQ/.github/.github/workflows/announce-release.yaml@e87010aa4ff5eb48fde041f5b3aa8e2193f9be55 # main
+    uses: ZirekHQ/.github/.github/workflows/announce-release.yaml@8852cfca1b7325b06584b4dbe54b728565f6a387 # v1.4.2
     with:
       tag: v${{ needs.tag-and-release.outputs.version }}
     secrets:
