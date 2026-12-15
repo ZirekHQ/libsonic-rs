@@ -21,6 +21,6 @@ Safe Rust port of Sonic, the pitch-synchronous speech speed, pitch and volume ch
 
 # Git
 - PRs are squash-merged; the PR title is the commit on `main`. Use a Conventional Commit title ending in `(#issue)` or `NO_ISSUE`.
-- Name branches `<type>/<issue>_<snake_case_description>` (`<issue>` is the bare number, e.g. `12`), or `<type>/NO_ISSUE_<snake_case_description>` when no issue exists.
+- Name branches `<type>/<issue>_<snake_case_description>` (`<issue>` is the bare number, e.g. `12`), or `<type>/NO_ISSUE_<snake_case_description>` when no issue exists. The one exception is the release branch `chore/bump-<version>`: `release.yaml` accepts a release only from that exact name, so never rename it.
 - Keep pre-existing issues out of the change; file an issue instead.
 - Releases go through the `Prepare release` workflow; never tag by hand or edit the version by hand.
