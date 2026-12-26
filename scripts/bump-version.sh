@@ -35,6 +35,7 @@ grep -qxF "version = \"${new_version}\"" python/Cargo.toml || {
   exit 1
 }
 
-cargo check --quiet
+# Updates Cargo.lock without compiling: the Prepare release job holds a write token.
+cargo update --workspace --quiet
 echo "Bumped ${old_version} -> ${new_version}"
 git diff --stat -- Cargo.toml Cargo.lock README.md python/Cargo.toml
