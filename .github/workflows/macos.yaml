@@ -1,0 +1,37 @@
+name: macOS
+
+# Hosted macOS arm64 runners often never pick up a job (actions/runner#4833), so these jobs
+# stay off pull requests. Release builds keep their own macOS jobs.
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "7 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: cargo test
+        run: cargo test --locked --no-fail-fast
+
+  python:
+    uses: ./.github/workflows/python.yaml # zizmor: ignore[self-repository] CI is pinned to zizmor v1.28.0, which predates $/ syntax support
+    permissions:
+      contents: read
+    with:
+      os: '["macos-latest"]'
