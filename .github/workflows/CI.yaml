@@ -62,10 +62,18 @@ jobs:
     permissions:
       contents: read
 
-  # The single required status check: one stable name that survives job and matrix renames.
+  # Merging the version-bump PR publishes a release, so only that PR waits for a macOS runner.
+  macos:
+    if: startsWith(github.head_ref, 'chore/bump-')
+    uses: ./.github/workflows/macos.yaml # zizmor: ignore[self-repository] CI is pinned to zizmor v1.28.0, which predates $/ syntax support
+    permissions:
+      contents: read
+
+  # The single required status check: one stable name that survives job and matrix
+  # renames, and counts a skipped `macos` as a pass.
   build:
     name: build
-    needs: [test, test-platform, lint, c-golden, python]
+    needs: [test, test-platform, lint, c-golden, python, macos]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -74,4 +82,6 @@ jobs:
       - name: Require every job to succeed
         env:
           NEEDS: ${{ toJSON(needs) }}
-        run: jq -e 'to_entries | all(.value.result == "success")' <<< "$NEEDS"
+        run: >-
+          jq -e 'to_entries | all(.value.result == "success" or (.key == "macos" and .value.result == "skipped"))'
+          <<< "$NEEDS"
