@@ -64,7 +64,7 @@ jobs:
 
   # Merging the version-bump PR publishes a release, so only that PR waits for a macOS runner.
   macos:
-    if: startsWith(github.head_ref, 'chore/bump-')
+    if: startsWith(github.head_ref || github.ref_name, 'chore/bump-')
     uses: ./.github/workflows/macos.yaml # zizmor: ignore[self-repository] CI is pinned to zizmor v1.28.0, which predates $/ syntax support
     permissions:
       contents: read
